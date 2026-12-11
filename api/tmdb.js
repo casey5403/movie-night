@@ -7,6 +7,6 @@ module.exports = async (req,res) => {
   if(id && !/^\d{1,12}$/.test(id)) return res.status(400).json({error:'Invalid ID'});
   if(!id && !q) return res.status(400).json({error:'Enter a title'});
   const url=new URL('https://api.themoviedb.org/3/'+(id?`${kind}/${id}`:`search/${kind}`));
-  url.searchParams.set('language','en-US'); if(id && req.query.extras==='1')url.searchParams.set('append_to_response','videos,watch/providers'); if(!id){url.searchParams.set('query',q);url.searchParams.set('include_adult','false');}
+  url.searchParams.set('language','en-US'); if(id)url.searchParams.set('append_to_response',req.query.extras==='1'?'credits,videos,watch/providers':'credits'); if(!id){url.searchParams.set('query',q);url.searchParams.set('include_adult','false');}
   try{const r=await fetch(url,{headers:{Authorization:`Bearer ${token}`,Accept:'application/json'}});if(!r.ok)return res.status(r.status===429?429:502).json({error:'TMDB request failed ('+r.status+')'});const d=await r.json();res.setHeader('Cache-Control','public, s-maxage=300');return res.json(id?d:{results:(d.results||[]).slice(0,8)});}catch{return res.status(502).json({error:'Could not reach TMDB'});}
 };
